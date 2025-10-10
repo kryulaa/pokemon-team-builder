@@ -2,170 +2,178 @@ import React, { useEffect, useState } from "react";
 import screenImg from "./assets/screen.png";
 import "./App.css";
 
-// Type colors
-const TYPE_COLORS = {
-  normal: "#A8A77A",
-  fire: "#EE8130",
-  water: "#6390F0",
-  electric: "#F7D02C",
-  grass: "#7AC74C",
-  ice: "#96D9D6",
-  fighting: "#C22E28",
-  poison: "#A33EA1",
-  ground: "#E2BF65",
-  flying: "#A98FF3",
-  psychic: "#F95587",
-  bug: "#A6B91A",
-  rock: "#B6A136",
-  ghost: "#735797",
-  dragon: "#6F35FC",
-  dark: "#705746",
-  steel: "#B7B7CE",
-  fairy: "#D685AD",
-};
-
 export default function App() {
   const [allPokemon, setAllPokemon] = useState([]);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
-  const [team, setTeam] = useState(
-    JSON.parse(localStorage.getItem("team")) || []
-  );
+  const [team, setTeam] = useState(JSON.parse(localStorage.getItem("team")) || []);
+  const [selected, setSelected] = useState(null);
+  const [page, setPage] = useState(0);
+  const pageSize = 12; // 4x3 grid
 
-  // Fetch Pokémon
+  // Fetch Pokémon list and sprites
   useEffect(() => {
     async function fetchData() {
       try {
         const res = await fetch("https://pokeapi.co/api/v2/pokemon?limit=151");
         const data = await res.json();
-
         const pokemonWithDetails = await Promise.all(
           data.results.map(async (p) => {
             const pokeRes = await fetch(p.url);
             const pokeData = await pokeRes.json();
             return {
               name: p.name,
-              sprite: pokeData.sprites.front_default,
-              types: pokeData.types.map((t) => t.type.name),
+              sprite: pokeData.sprites.front_default, // PokeAPI sprite
+              types: pokeData.types.map(t => t.type.name),
             };
           })
         );
-
         setAllPokemon(pokemonWithDetails);
       } catch (err) {
-        console.error("Error fetching Pokémon:", err);
+        console.error(err);
       }
     }
-
     fetchData();
   }, []);
 
-  // Persist team
+  // Persist team in localStorage
   useEffect(() => {
     localStorage.setItem("team", JSON.stringify(team));
   }, [team]);
 
-  const addToTeam = (pokemon) => {
-    if (team.length < 6 && !team.find((p) => p.name === pokemon.name)) {
-      setTeam([...team, pokemon]);
-    }
+  // Add Pokémon to team
+  const addToTeam = () => {
+    if (!selected) return;
+    if (team.find(p => p.name === selected.name)) return;
+    if (team.length >= 6) return;
+    setTeam([...team, selected]);
   };
 
+  // Remove Pokémon from team
   const removeFromTeam = (name) => {
-    setTeam(team.filter((p) => p.name !== name));
+    setTeam(team.filter(p => p.name !== name));
   };
 
-  // Filtering
-  const filtered = allPokemon.filter((p) => {
+  // Filter Pokémon
+  const filtered = allPokemon.filter(p => {
     const matchesName = p.name.toLowerCase().includes(search.toLowerCase());
-    const matchesType = typeFilter
-      ? p.types.includes(typeFilter.toLowerCase())
-      : true;
+    const matchesType = typeFilter ? p.types.includes(typeFilter.toLowerCase()) : true;
     return matchesName && matchesType;
   });
 
+  // Pagination
+  const maxPage = Math.ceil(filtered.length / pageSize);
+  const paginated = filtered.slice(page * pageSize, page * pageSize + pageSize);
+
   return (
     <div className="app">
-      {/* Background stretched full screen */}
-      <img src={screenImg} className="pokedex-bg" alt="Pokedex Screen" />
+      <img src={screenImg} className="pokedex-bg" />
 
-      {/* --- Pokédex Panel --- */}
+      {/* Pokédex Panel */}
       <div className="pokedex-screen">
-        {/* Search + Type Filter */}
-        <div className="search-filter">
-          <input
-            type="text"
-            placeholder="Search Pokémon..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            id="search"
-          />
-          <select
-            id="type-filter"
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-          >
-            <option value="">All</option>
-            {Object.keys(TYPE_COLORS).map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
+        <div className="top-controls">
+          {/* Search + Filter */}
+          <div className="search-filter">
+            <input
+              type="text"
+              placeholder="Search..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+              <option value="">All</option>
+              {[
+                "normal","fire","water","electric","grass","ice","fighting",
+                "poison","ground","flying","psychic","bug","rock","ghost",
+                "dragon","dark","steel","fairy"
+              ].map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+
+          {/* Pagination */}
+          <div className="pagination">
+            <button onClick={() => setPage(p => Math.max(0, p - 1))}>◀</button>
+            <span>{maxPage === 0 ? "0/0" : `${page + 1}/${maxPage}`}</span>
+            <button onClick={() => setPage(p => Math.min(maxPage - 1, p + 1))}>▶</button>
+          </div>
         </div>
 
-        {/* Pokémon List */}
-        <div className="pokemon-list">
-          {allPokemon.length === 0 ? (
-            <p style={{ fontSize: "8px" }}>Loading Pokémon...</p>
-          ) : filtered.length === 0 ? (
-            <p style={{ fontSize: "8px" }}>No Pokémon found</p>
-          ) : (
-            filtered.map((p, i) => (
-              <div
-                key={i}
-                className="poke-row"
-                onClick={() => addToTeam(p)}
-              >
-                <div className="poke-info">
-                  <img src={p.sprite} alt={p.name} />
-                  <span>{p.name}</span>
-                </div>
-                <span
-                  className="type-badge"
-                  style={{ background: TYPE_COLORS[p.types[0]] }}
-                >
-                  {p.types[0]}
-                </span>
-              </div>
-            ))
-          )}
+        {/* Pokémon Grid */}
+        <div className="pokemon-grid">
+          {paginated.map((p, i) => (
+            <div
+              key={i}
+              className="pokemon-card"
+              onClick={() => setSelected(p)}
+            >
+              <img src={p.sprite} alt={p.name} className="sprite" />
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* --- Team Panel --- */}
-      <div className="team-panel">
-  <div className="team-slots">
-    {Array.from({ length: 6 }).map((_, i) => {
-      const poke = team[i];
-      return (
-        <div key={i} className={`team-slot ${poke ? "filled" : ""}`}>
-          {poke ? (
-            <img
-              src={poke.sprite}
-              alt={poke.name}
-              onClick={() => removeFromTeam(poke.name)} // ✅ click image removes
-              style={{ cursor: "pointer" }}
-            />
-          ) : (
-            <span>Empty</span>
-          )}
+      {/* Detail Panel */}
+      {selected && (
+        <div className="detail-panel">
+          <img
+            src={`https://projectpokemon.org/images/normal-sprite/${selected.name}.gif`}
+            alt={selected.name}
+            className="detail-sprite"
+          />
+          <div className="type-badges">
+            {selected.types.map((t, i) => (
+              <div key={i} className={`type-badge type-${t}`}>
+                {t}
+              </div>
+            ))}
+          </div>
+          <span>{selected.name}</span>
         </div>
-      );
-    })}
-  </div>
-</div>
+      )}
 
+      {/* Add to Team Button */}
+      {selected && (
+        <button
+          className="add-team-btn"
+          onClick={addToTeam}
+          disabled={team.length >= 6 || team.find(p => p.name === selected.name)}
+          style={{
+            backgroundColor:
+              team.length >= 6 || team.find(p => p.name === selected.name)
+                ? '#555'
+                : '#0000ff',
+            cursor:
+              team.length >= 6 || team.find(p => p.name === selected.name)
+                ? 'not-allowed'
+                : 'pointer'
+          }}
+        >
+          {team.find(p => p.name === selected.name)
+            ? 'Already Added'
+            : team.length >= 6
+            ? 'Team Full'
+            : 'Add to Team'}
+        </button>
+      )}
+
+      {/* Team Panel */}
+      <div className="team-panel">
+        <div className="team-slots">
+          {Array.from({ length: 6 }).map((_, i) => {
+            const poke = team[i];
+            return (
+              <div
+                key={i}
+                className={`team-slot ${poke ? "filled" : ""}`}
+              >
+                {poke ? (
+                  <img src={poke.sprite} alt={poke.name} onClick={() => removeFromTeam(poke.name)} />
+                ) : <span></span>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,113 +1,126 @@
-/* Reset / Layout */
+/* Import Pokémon-style font */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* Reset & Layout */
 body, html, #root, .app {
   margin: 0;
   padding: 0;
   height: 100%;
   width: 100%;
-  overflow: hidden; /* remove global scrollbars */
-  font-family: "Press Start 2P", monospace;
+  overflow: hidden;
+  font-family: 'Press Start 2P', monospace;
   color: white;
 }
 
-/* Background image */
 .pokedex-bg {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover; /* stretch to fit screen */
-  z-index: -1; /* stays behind panels */
+  object-fit: cover;
+  z-index: -1;
 }
 
 /* Pokédex Panel */
 .pokedex-screen {
   position: absolute;
-  top: 280px;   /* adjust vertical */
-  left: 440px;  /* adjust horizontal */
-  width: 226px; /* adjust width */
-  height: 157px; /* adjust height */
-  background: #e0e0e0;
-  border-radius: 8px;
-  padding: 4px;
-  color: black;
-  overflow-y: auto;
-  font-size: 8px;
+  top: 280px;
+  left: 440px;
+  width: 226px;
+  height: 157px;
+  background: #000000;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  font-family: 'Press Start 2P', monospace;
 }
 
-/* Search + filter row */
+/* Top Controls Row */
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 2px;
+  font-family: 'Press Start 2P', monospace;
+}
+
+/* Search + Filter */
 .search-filter {
   display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
+  gap: 2px;
+  flex: 1;
 }
 
 .search-filter input,
 .search-filter select {
-  font-size: 8px;
+  width: 65px;
+  font-size: 6px;
   padding: 2px;
   border-radius: 4px;
   border: 1px solid #aaa;
+  font-family: 'Press Start 2P', monospace;
+}
+
+/* Pagination arrows */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #000;
+  font-size: 8px;
+}
+
+.pagination button {
+  font-size: 6px;
+  padding: 1px 4px;
+  cursor: pointer;
+  font-family: 'Press Start 2P', monospace;
+}
+
+/* Pokémon Grid */
+.pokemon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1px;
+  justify-items: center;
+  align-items: center;
   flex: 1;
 }
 
-/* Pokémon list */
-.pokemon-list {
+/* Pokémon Card */
+.pokemon-card {
+  width: 40px;
+  height: 40px;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Each Pokémon row */
-.poke-row {
-  display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  background: #fff;
-  border-radius: 6px;
-  padding: 2px 4px;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
-.poke-row:hover {
-  background: #ddd;
+/* Sprite */
+.sprite {
+  width: 45px;
+  height: 45px;
+  image-rendering: pixelated;
 }
 
-/* Pokémon info (sprite + name) */
-.poke-info {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.poke-info img {
-  width: 24px;
-  height: 24px;
-}
-
-/* Type badge */
-.type-badge {
-  font-size: 6px;
-  color: white;
-  padding: 1px 3px;
-  border-radius: 4px;
-  text-transform: capitalize;
-}
-
+/* Team Panel */
 .team-panel {
   position: absolute;
-  top: 247px;   /* adjust vertical */
-  left: 810px;  /* adjust horizontal */
-  width: 316px; /* adjust width */
-  height: 69px; /* adjust height */
+  top: 247px;
+  left: 810px;
+  width: 316px;
+  height: 69px;
   background: #222;
   border-radius: 16px;
   padding: 6px;
   display: flex;
-  flex-direction: column;
   justify-content: center;
-  overflow: hidden;
+  align-items: center;
+  font-family: 'Press Start 2P', monospace;
 }
 
 .team-slots {
@@ -118,23 +131,109 @@ body, html, #root, .app {
 
 .team-slot {
   flex: 1;
-  height: 48px;
-  background: #444;
+  width: 40px;
+  height: 40px;
+  background: #2c2c2c;
   border-radius: 8px;
-  font-size: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #bbb;
+  align-items: center;
+  color: #bbb;  
+  font-family: 'Press Start 2P', monospace;
 }
 
 .team-slot img {
-  width: 32px;
-  height: 32px;
-  cursor: pointer; /* make it clear it's clickable */
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
 }
 
 .team-slot.filled {
   background: #666;
+}
+
+/* Detail Panel */
+.detail-panel {
+  position: absolute;
+  top: 539px;
+  left: 459px;
+  width: 142px;
+  height: 85px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 6px;
+  color: #000000;
+  box-sizing: border-box;
+  position: relative;
+  font-family: 'Press Start 2P', monospace;
+}
+
+.detail-sprite {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  margin-bottom: 4px;
+}
+
+/* Type badges stacked vertically */
+.type-badges {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.type-badge {
+  width: 36px;
+  height: 10px;
+  font-size: 4px;
+  text-align: center;
+  align-content: center;
+  padding: 1px 2px;
+  border-radius: 6px;
+  color: #fff;
+  text-transform: capitalize;
+  font-family: 'Press Start 2P', monospace;
+}
+
+/* Example type colors */
+.type-normal { background-color: #A8A77A; }
+.type-fire { background-color: #EE8130; }
+.type-water { background-color: #6390F0; }
+.type-electric { background-color: #F7D02C; }
+.type-grass { background-color: #7AC74C; }
+.type-ice { background-color: #96D9D6; }
+.type-fighting { background-color: #C22E28; }
+.type-poison { background-color: #A33EA1; }
+.type-ground { background-color: #E2BF65; }
+.type-flying { background-color: #A98FF3; }
+.type-psychic { background-color: #F95587; }
+.type-bug { background-color: #A6B91A; }
+.type-rock { background-color: #B6A136; }
+.type-ghost { background-color: #735797; }
+.type-dragon { background-color: #6F35FC; }
+.type-dark { background-color: #705746; }
+.type-steel { background-color: #B7B7CE; }
+.type-fairy { background-color: #D685AD; }
+
+/* Add to Team Button */
+.add-team-btn {
+  position: absolute;
+  top: 492px;
+  left: 567px;
+  width: 57px;
+  height: 22px;
+  font-size: 6px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #fdfdff; /* default blue */
+  border: none;
+  font-family: 'Press Start 2P', monospace;
 }
