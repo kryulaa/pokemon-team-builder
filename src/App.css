@@ -1,0 +1,140 @@
+/* Reset / Layout */
+body, html, #root, .app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden; /* remove global scrollbars */
+  font-family: "Press Start 2P", monospace;
+  color: white;
+}
+
+/* Background image */
+.pokedex-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* stretch to fit screen */
+  z-index: -1; /* stays behind panels */
+}
+
+/* Pokédex Panel */
+.pokedex-screen {
+  position: absolute;
+  top: 280px;   /* adjust vertical */
+  left: 440px;  /* adjust horizontal */
+  width: 226px; /* adjust width */
+  height: 157px; /* adjust height */
+  background: #e0e0e0;
+  border-radius: 8px;
+  padding: 4px;
+  color: black;
+  overflow-y: auto;
+  font-size: 8px;
+}
+
+/* Search + filter row */
+.search-filter {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.search-filter input,
+.search-filter select {
+  font-size: 8px;
+  padding: 2px;
+  border-radius: 4px;
+  border: 1px solid #aaa;
+  flex: 1;
+}
+
+/* Pokémon list */
+.pokemon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Each Pokémon row */
+.poke-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-radius: 6px;
+  padding: 2px 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.poke-row:hover {
+  background: #ddd;
+}
+
+/* Pokémon info (sprite + name) */
+.poke-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.poke-info img {
+  width: 24px;
+  height: 24px;
+}
+
+/* Type badge */
+.type-badge {
+  font-size: 6px;
+  color: white;
+  padding: 1px 3px;
+  border-radius: 4px;
+  text-transform: capitalize;
+}
+
+.team-panel {
+  position: absolute;
+  top: 247px;   /* adjust vertical */
+  left: 810px;  /* adjust horizontal */
+  width: 316px; /* adjust width */
+  height: 69px; /* adjust height */
+  background: #222;
+  border-radius: 16px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.team-slots {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.team-slot {
+  flex: 1;
+  height: 48px;
+  background: #444;
+  border-radius: 8px;
+  font-size: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #bbb;
+}
+
+.team-slot img {
+  width: 32px;
+  height: 32px;
+  cursor: pointer; /* make it clear it's clickable */
+}
+
+.team-slot.filled {
+  background: #666;
+}
